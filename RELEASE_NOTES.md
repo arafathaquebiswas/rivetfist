@@ -5,8 +5,9 @@ Rivetfist: Rise of Heroes is a 3D side-scrolling brawler. All ten chapters are p
 
 | System | File | How to start it |
 |---|---|---|
+| Android 7.1 or later, 64-bit | `Rivetfist-0.3.0.apk` | Open the file and allow your browser or file manager to install apps |
 | macOS | `Rivetfist-0.3.0-mac.zip` | Extract it and open the app. The first time, macOS blocks it: go to **System Settings > Privacy & Security** and choose **Open Anyway** |
-| Android, Linux | Coming next | Play in the browser |
+| Linux | Coming next | Play in the browser |
 | Windows | None yet | Play in the browser |
 
 Known limits: the Android and Linux versions have not been run on a real device yet. Difficulty and sound have not been judged by players. There are no spoken voices.

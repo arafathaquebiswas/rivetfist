@@ -4,7 +4,7 @@
 
 A 3D side-scrolling brawler with four fighters, ten chapters and a boss at the end of each one. Free, offline, no ads, no accounts.
 
-**[Play in your browser](https://arafathaquebiswas.github.io/rivetfist/)** · **[Download](https://github.com/arafathaquebiswas/rivetfist/releases/latest)** for macOS
+**[Play in your browser](https://arafathaquebiswas.github.io/rivetfist/)** · **[Download](https://github.com/arafathaquebiswas/rivetfist/releases/latest)** for Android and macOS
 
 This repository holds the website and the released builds. The source code is private.
 

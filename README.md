@@ -6,6 +6,8 @@ A 3D side-scrolling brawler with four fighters, ten chapters and a boss at the e
 
 **[Play in your browser](https://arafathaquebiswas.github.io/rivetfist/)** · **[Download](https://github.com/arafathaquebiswas/rivetfist/releases/latest)** for Android, macOS and Linux
 
+Also on [itch.io](https://arafathaquebiswas.itch.io/rivetfist), [Game Jolt](https://gamejolt.com/games/rivetfist/1142789) and [Unity Play](https://play.unity.com/en/games/ec8f3295-7b25-4d12-9d08-9a9f26b8bcf0/rivetfist-rise-of-heroes).
+
 This repository holds the website and the released builds. The source code is private.
 
 ## What has been tested

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rivetfist: Rise of Heroes</title>
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0B0B0E;color:#F6EFE2;font:16px/1.5 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#unity-canvas{display:block;outline:none;touch-action:none;background:#0B0B0E}
+#cover{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#0B0B0E url(back.jpg) center/cover;text-align:center;transition:opacity .4s}
+#cover.done{opacity:0;pointer-events:none}
+#cover img{width:min(74vw,560px);max-height:52vh;object-fit:contain;height:auto}
+#bar{width:min(70vw,420px);height:12px;border:1px solid #C0C0C066;background:#0B0B0E;overflow:hidden}
+#fill{width:0;height:100%;background:#FF6A00}
+#note{max-width:46ch;min-height:3em}
+small{color:#B9B2A4}
+button{font:inherit;font-weight:700;color:#0B0B0E;background:#FF6A00;border:0;border-radius:8px;padding:12px 22px;cursor:pointer}
+button:focus-visible{outline:3px solid #C0C0C0;outline-offset:2px}
+#full{position:fixed;right:max(10px,env(safe-area-inset-right));top:50%;padding:6px 10px;font-size:13px;opacity:0;transition:opacity .3s}
+#full.show,#full:hover,#full:focus-visible{opacity:.9}
+#turn{display:none;position:fixed;inset:auto 0 12% 0;margin:auto;width:max-content;max-width:88vw;padding:10px 16px;border-radius:8px;background:#0B0B0EE6}
+@media (orientation:portrait) and (pointer:coarse){#turn{display:block}#full{display:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="unity-canvas" tabindex="0" aria-label="Rivetfist game"></canvas></div>
+<div id="cover">
+  <img src="logo.png" alt="Rivetfist: Rise of Heroes" width="900" height="446">
+  <div id="bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+  <p id="note" role="status">Loading</p>
+  <button id="anyway" hidden>Try anyway</button>
+  <small>Created &amp; Developed by Arafat Biswas</small>
+</div>
+<div id="turn">Turn your phone sideways to play</div>
+<button id="full" hidden aria-label="Full screen">Full screen</button>
+<script>
+const $ = id => document.getElementById(id), canvas = $("unity-canvas"), mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+let started = 0;
+// Speed test on the developer's own machine only: "?benchmark" results also go to the local web server's log.
+if (/[?&]benchmark/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) for (const k of ["log", "error"]) { const real = console[k]; console[k] = (...a) => { real(...a); const t = a.join(" "); if (/\[(Benchmark|Web)\]|rror/.test(t)) fetch("/report?" + encodeURIComponent(t.slice(0, 300))).catch(() => {}); }; }
+function fit() {
+  const w = innerWidth, h = innerHeight, r = Math.min(Math.max(w / h, 4 / 3), 21 / 9), cw = Math.min(w, h * r), ch = Math.min(h, cw / r);
+  canvas.style.width = cw + "px"; canvas.style.height = ch + "px";
+}
+function say(t) { $("note").textContent = t; }
+function problem() {
+  if (typeof WebAssembly !== "object") return "This browser can't run the game because it has no WebAssembly. Update it, or use a current version of Chrome, Edge, Firefox or Safari.";
+  if (!document.createElement("canvas").getContext("webgl2")) return "This browser or device doesn't offer WebGL 2, which the game needs for its graphics. Turn on hardware acceleration in the browser settings, update the browser, or try another device.";
+  return "";
+}
+function start() {
+  started = performance.now(); $("bar").hidden = false; $("anyway").hidden = true; say("Loading");
+  const s = document.createElement("script"); s.src = "Build/web.loader.js";
+  s.onerror = () => say("The game files could not be downloaded. Check your connection and reload this page.");
+  s.onload = () => createUnityInstance(canvas, {
+    dataUrl: "Build/web.data.unityweb", frameworkUrl: "Build/web.framework.js.unityweb", codeUrl: "Build/web.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets", companyName: "Arafat Biswas", productName: "Rivetfist", productVersion: "0.3.0",
+    autoSyncPersistentDataPath: true, devicePixelRatio: Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5),
+    showBanner: (m, type) => { if (type === "error") { $("cover").classList.remove("done"); say(m); } }
+  }, p => { const n = Math.round(p * 100); $("fill").style.width = n + "%"; $("bar").setAttribute("aria-valuenow", n); if (p >= .9) say("Getting the street ready"); })
+  .then(u => { window.game = u; console.log("[Web] ready in " + ((performance.now() - started) / 1000).toFixed(1) + " s"); $("cover").classList.add("done"); $("full").hidden = !document.documentElement.requestFullscreen; canvas.focus(); })
+  .catch(e => { say("The game could not start: " + e + ". If this keeps happening, close other tabs to free memory and reload."); $("bar").hidden = true; });
+  document.body.appendChild(s);
+}
+addEventListener("resize", fit); fit();
+// A browser or an embedding site may refuse full screen. Unity would stop the game with an error box, so the refusal ends here and the game stays in its window.
+const askFull = Element.prototype.requestFullscreen;
+if (askFull) Element.prototype.requestFullscreen = function (o) { return askFull.call(this, o).catch(e => console.log("[Web] full screen refused: " + e)); };
+// A hidden tab counts as losing focus, so the fight pauses and progress is saved.
+document.addEventListener("visibilitychange", () => { if (document.hidden) canvas.blur(); });
+addEventListener("keydown", e => { if (["Space", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code) && document.activeElement === canvas) e.preventDefault(); });
+canvas.addEventListener("pointerdown", () => canvas.focus()); canvas.addEventListener("contextmenu", e => e.preventDefault());
+$("full").onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} canvas.focus(); };
+// The button shows while the mouse moves and then gets out of the way.
+let hide = 0; const show = () => { $("full").classList.add("show"); clearTimeout(hide); hide = setTimeout(() => $("full").classList.remove("show"), 2500); };
+addEventListener("pointermove", show); show();
+const why = problem();
+if (why) { say(why); $("bar").hidden = true; $("anyway").hidden = false; $("anyway").onclick = start; } else start();
+</script>
+</body>
+</html>

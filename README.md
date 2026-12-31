@@ -140,16 +140,12 @@ Status on 31 December 2026, version 0.3.0.
 ### System architecture
 
 ```mermaid
-flowchart LR
-    I["Input<br/>keyboard, touch, controller"] --> G
-    D["Content data<br/>levels, enemies, fighters, attacks"] --> G
-    subgraph Game["One Unity 6 project"]
-        G["Game layer<br/>combat, enemy AI, level flow"] --> C["Core rules in plain C#<br/>score, progression, saves"]
-        G --> P["Presentation<br/>rendering, effects, sound, interface"]
-    end
+flowchart TB
+    I["Input"] --> G["Game layer<br/>combat, AI, levels"]
+    D["Content data"] --> G
     T["Automated tests"] -.-> G
-    T -.-> C
-    Game --> B["Web, Android, macOS, Linux"]
+    G --> C["Core rules<br/>score, progress, saves"]
+    G --> P["Presentation<br/>graphics, sound, UI"]
 ```
 
 - **Separate rules:** scoring, saves and progression can be tested without running the game.

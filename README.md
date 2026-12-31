@@ -116,9 +116,9 @@ Status on 31 December 2026, version 0.3.0.
 | **macOS** | Published | Tested on a MacBook Air with M2. Not yet tested on an Intel Mac |
 | **Android** (APK) | Published | Not yet tested on a physical device |
 | **Linux** | Published | Not yet tested on a real computer |
-| **Google Play** | Pending: closed test in review, not publicly released | |
+| **Google Play** | Pending: closed test in review, not publicly released | Google's review has not finished |
 | **Windows** (native) | Not available | Use the browser version |
-| **iOS** | Not supported | |
+| **iOS** | Not supported | Not applicable |
 
 **Automated testing:** separate test suites cover the game rules, saved data, screens, modes and boss fights. An automated player has completed all 49 levels on Easy, using the same inputs as a person. Controller support was checked with a simulated controller, not yet with a physical one.
 
@@ -140,7 +140,7 @@ Status on 31 December 2026, version 0.3.0.
 ### System architecture
 
 ```mermaid
-flowchart TB
+flowchart LR
     I["Input<br/>keyboard, touch, controller"] --> G
     D["Content data<br/>levels, enemies, fighters, attacks"] --> G
     subgraph Game["One Unity 6 project"]
